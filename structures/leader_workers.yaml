@@ -1,0 +1,16 @@
+name: leader_workers
+topology: centralized
+agents:
+  - id: leader
+    role: "Split the task into two parts and assign one to each worker. Later, check and combine their work and give the final answer."
+  - id: worker1
+    role: "Do the part the leader gives you. Report your result to the leader."
+    sees: [leader]
+  - id: worker2
+    role: "Do the part the leader gives you. Report your result to the leader."
+    sees: [leader]
+rules:
+  - "Workers only read and answer the leader."
+  - "Only the leader gives the final answer."
+turn_order: [leader, [worker1, worker2], leader]
+final_agent: leader

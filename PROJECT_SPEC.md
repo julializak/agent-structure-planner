@@ -55,17 +55,19 @@ agents:
   - {id: worker2, role: "Solves the part you are given.", sees: [leader]}
 rules:
   - "Workers only talk to the leader."
-turn_order: [leader, worker1, worker2, leader]
+turn_order: [leader, [worker1, worker2], leader]
 final_agent: leader
 ```
 
-Agents speak once per entry in `turn_order`. An agent sees every earlier message unless `sees` limits it to certain agents.
+Agents speak once per entry in `turn_order`. A list like `[worker1, worker2]` means they speak at the same time, so neither sees the other's message from that step. An agent sees every earlier message unless `sees` limits it to certain agents. The last step must be the final agent on its own; that message is the one that gets scored. `topology` is one of `single`, `centralized`, `decentralized`, `chain`, `review`, and each maps to a one-line description the agents are given.
 
 We start with five: `single` (one agent), `leader_workers`, `debate` (three agents answer, revise once, a judge picks), `chain` (planner, solver, checker) and `worker_reviewer` (write, critique, revise).
 
 ### 3. Runner
 
 `run(structure, task)` plays out the conversation, scores the final answer, and appends a record to `results/runs.jsonl` with the score, token counts and transcript. Finished (task, structure) pairs are skipped, so runs can be stopped and resumed.
+
+Each agent gets one system message (who it is, its teammates, the organization, its role, the rules, the task) and one user message (the messages it can see so far). This follows the layout of the agent prompts in the Organized-LLM-Agents repo. Only the final turn is told the answer format.
 
 ### 4. Pilot
 

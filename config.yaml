@@ -46,7 +46,7 @@ planner:
   k_neighbors: 5                 # similar train tasks shown to the planner
   random_baseline_seeds: 5
 
-seed: 42                         # same seed = same train/test split for everyone
+seed: 1                         # same seed = same train/test split for everyone
 
 paths:
   data: data

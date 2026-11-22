@@ -1,0 +1,12 @@
+name: worker_reviewer
+topology: review
+agents:
+  - id: solver
+    role: "Solve the task. After the review, fix what the reviewer points out and give the final answer."
+  - id: reviewer
+    role: "Review the solver's answer. List concrete mistakes or gaps. Do not write a full solution yourself."
+rules:
+  - "The reviewer only critiques."
+  - "The solver revises once and gives the final answer."
+turn_order: [solver, reviewer, solver]
+final_agent: solver

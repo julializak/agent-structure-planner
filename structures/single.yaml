@@ -1,0 +1,9 @@
+name: single
+topology: single
+agents:
+  - id: solver
+    role: "Solve the task on your own."
+rules:
+  - "Think step by step, then give the answer."
+turn_order: [solver]
+final_agent: solver

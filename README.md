@@ -6,8 +6,8 @@ Picks a multi-agent team structure per problem (GSM8K, HotpotQA, HumanEval), usi
 
 - [x] Repo setup: config, requirements, folder layout
 - [x] Step 1: data loading, train/test split, scorers
-- [ ] Step 2: team structures
-- [ ] Step 3: runner
+- [x] Step 2: team structures
+- [ ] Step 3: runner (code and offline tests done, not yet run against the API)
 - [ ] Step 4: pilot + cost estimate
 - [ ] Step 5: menu on train
 - [ ] Step 6: critic + coordinator, lessons
@@ -34,13 +34,22 @@ Settings are in `config.yaml`. Keep `seed: 42` so everyone gets the same split.
 
 Run from the repo root with the venv active.
 
+`python -m pytest tests` runs the unit tests (scorers, structure checks, runner logic). They make no API calls.
+
 **Step 1: data**
 
 ```
-python -m pytest tests
 python scripts/prepare_data.py
 ```
 
-The tests check the scorers on known right and wrong answers. `prepare_data.py` downloads GSM8K, HotpotQA and HumanEval from Hugging Face (cached in `~/.cache/huggingface`), samples 160 of each with the seed, and writes `data/train.jsonl` (180) and `data/test.jsonl` (300). Both files are committed, so you only need to rerun this to change the sample. The HF_TOKEN and symlink warnings on Windows can be ignored.
+`prepare_data.py` downloads GSM8K, HotpotQA and HumanEval from Hugging Face (cached in `~/.cache/huggingface`), samples 160 of each with the seed, and writes `data/train.jsonl` (180) and `data/test.jsonl` (300). Both files are committed, so you only need to rerun this to change the sample. The HF_TOKEN and symlink warnings on Windows can be ignored.
+
+**Steps 2-3: structures and runner**
+
+```
+python scripts/run_menu.py --split train --structures all --per-type 5
+```
+
+Runs every structure in `structures/` on the first 5 tasks of each type and prints accuracy, tokens and cost per structure. Results go to `results/runs.jsonl`. Pairs already there are skipped, so you can stop and restart. API replies are cached in `cache/`, so a rerun costs nothing. Use `--structures single,debate` to pick structures, or leave out `--per-type` to run every task.
 
 Commands for later steps get added here as they're finished.

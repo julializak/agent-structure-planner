@@ -1,0 +1,17 @@
+name: debate
+topology: decentralized
+agents:
+  - id: debater1
+    role: "Solve the task carefully, step by step."
+  - id: debater2
+    role: "Solve the task, trying a different approach from the obvious one."
+  - id: debater3
+    role: "Solve the task, and be skeptical of easy answers."
+  - id: judge
+    role: "Read the debaters' final answers and pick the one best supported by the reasoning."
+rules:
+  - "In the first round, each debater answers on their own."
+  - "In the second round, each debater reads the others' answers and may change their own."
+  - "The judge gives the final answer."
+turn_order: [[debater1, debater2, debater3], [debater1, debater2, debater3], judge]
+final_agent: judge

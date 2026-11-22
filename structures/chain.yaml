@@ -1,0 +1,16 @@
+name: chain
+topology: chain
+agents:
+  - id: planner
+    role: "Write a short plan for solving the task. Do not solve it."
+  - id: solver
+    role: "Follow the plan and solve the task."
+    sees: [planner]
+  - id: checker
+    role: "Check the solver's work for mistakes, fix any you find, and give the final answer."
+    sees: [solver]
+rules:
+  - "Each agent only reads the agent before it."
+  - "The checker gives the final answer."
+turn_order: [planner, solver, checker]
+final_agent: checker
