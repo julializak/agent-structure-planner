@@ -32,7 +32,7 @@ run:
 
 # Small trial run before spending more (Step 4).
 pilot:
-  tasks: 20
+  per_type: 7                    # 7 per type = 21 train tasks
 
 # Critic + coordinator loop (Step 6).
 reflect:

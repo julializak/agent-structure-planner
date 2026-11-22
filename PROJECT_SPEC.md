@@ -71,7 +71,7 @@ Each agent gets one system message (who it is, its teammates, the organization, 
 
 ### 4. Pilot
 
-Run all five structures on 20 train tasks. Read the transcripts for format bugs and estimate what the full plan will cost. Stop here and check the cost before going further.
+Run all five structures on 7 train tasks of each type (`scripts/pilot.py`). Read the transcripts for format bugs and estimate what the full plan will cost. Stop here and check the cost before going further.
 
 ### 5. Train runs
 

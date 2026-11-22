@@ -7,8 +7,8 @@ Picks a multi-agent team structure per problem (GSM8K, HotpotQA, HumanEval), usi
 - [x] Repo setup: config, requirements, folder layout
 - [x] Step 1: data loading, train/test split, scorers
 - [x] Step 2: team structures
-- [ ] Step 3: runner (code and offline tests done, not yet run against the API)
-- [ ] Step 4: pilot + cost estimate
+- [x] Step 3: runner (smoke test: 5 structures x 15 tasks, $0.05; rerun from cache $0)
+- [x] Step 4: pilot + cost estimate (5 structures x 21 tasks; full plan estimated at $4-15)
 - [ ] Step 5: menu on train
 - [ ] Step 6: critic + coordinator, lessons
 - [ ] Step 7: planner
@@ -51,5 +51,13 @@ python scripts/run_menu.py --split train --structures all --per-type 5
 ```
 
 Runs every structure in `structures/` on the first 5 tasks of each type and prints accuracy, tokens and cost per structure. Results go to `results/runs.jsonl`. Pairs already there are skipped, so you can stop and restart. API replies are cached in `cache/`, so a rerun costs nothing. Use `--structures single,debate` to pick structures, or leave out `--per-type` to run every task.
+
+**Step 4: pilot**
+
+```
+python scripts/pilot.py
+```
+
+Runs every structure on the first 7 train tasks of each type (`pilot.per_type` in config), prints the same table, and estimates the cost of Steps 5-8 from the measured tokens per run, once with the configured meta model and once with gpt-4o.
 
 Commands for later steps get added here as they're finished.

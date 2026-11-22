@@ -17,7 +17,8 @@ from pathlib import Path
 
 FORMAT = {
     "gsm8k": "End your reply with one line: FINAL ANSWER: <number>",
-    "hotpotqa": "End your reply with one line: FINAL ANSWER: <short answer>",
+    "hotpotqa": ("End your reply with one line: FINAL ANSWER: <answer>. The answer is only the "
+                 "name, number, date or yes/no asked for, not a sentence."),
     "humaneval": "Reply with exactly one ```python code block containing the complete function.",
 }
 
