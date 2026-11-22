@@ -1,0 +1,56 @@
+# All project settings. Step numbers refer to PROJECT_SPEC.md.
+
+# Which OpenAI models to use.
+models:
+  task_model: gpt-4o-mini        # agents that solve the tasks (most calls, keep cheap)
+  meta_model: gpt-4o-mini        # critic, coordinator, planner
+  embedding_model: text-embedding-3-small   # finds similar tasks for the planner
+  temperature: 0.0               # 0 = repeatable answers
+  max_tokens: 1024               # max reply length per agent turn
+
+# USD per 1M tokens, for cost estimates only. Check openai.com/api/pricing.
+prices:
+  gpt-4o-mini:            {prompt: 0.15, completion: 0.60}
+  gpt-4o:                 {prompt: 2.50, completion: 10.00}
+  text-embedding-3-small: {prompt: 0.02, completion: 0.00}
+
+# Benchmarks (Step 1). 80 per type = 50 train + 30 test.
+data:
+  per_type: 80
+  train_per_type: 50
+  types: [gsm8k, hotpotqa, humaneval]
+  sources:                       # Hugging Face dataset IDs (auto-download)
+    gsm8k:     {path: openai/gsm8k,            name: main,       split: test}
+    hotpotqa:  {path: hotpotqa/hotpot_qa,      name: distractor, split: validation}
+    humaneval: {path: openai/openai_humaneval, name: null,       split: test}
+
+# Running teams (Steps 3-8).
+run:
+  workers: 4                     # tasks run in parallel
+  max_retries: 6                 # API retries with backoff
+  code_timeout_s: 10             # HumanEval test time limit
+
+# Small trial run before spending more (Step 4).
+pilot:
+  tasks: 20
+
+# Critic + coordinator loop (Step 6).
+reflect:
+  start_structure: leader_workers
+  rounds: 4
+  tasks_per_round: 10
+  lambda: 0.05                   # token penalty: score - lambda * tokens/1000
+
+# Structure picker (Step 7).
+planner:
+  k_neighbors: 5                 # similar train tasks shown to the planner
+  random_baseline_seeds: 5
+
+seed: 42                         # same seed = same train/test split for everyone
+
+paths:
+  data: data
+  structures: structures
+  results: results
+  cache: cache
+  prompts: prompts
