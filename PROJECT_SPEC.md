@@ -26,7 +26,7 @@ Course project, 3 people, about 3 weeks. Code should be simple and cheap to run.
 
 ### 1. Data
 
-We use three benchmarks from Hugging Face (IDs are in `config.yaml`): GSM8K (math), HotpotQA (multi-hop questions, with context paragraphs included) and HumanEval (Python functions). We sample 80 problems from each and split them 50 train / 30 test, so 150 train and 90 test.
+We use three benchmarks from Hugging Face (IDs are in `config.yaml`): GSM8K (math), HotpotQA (multi-hop questions, with context paragraphs included) and HumanEval (Python functions). We sample 160 problems from each and split them 60 train / 100 test, so 180 train and 300 test. Test is the larger half because that is where we compare methods, and 100 per type keeps the noise to about ±5 points.
 
 Each task is one line in `data/train.jsonl` or `data/test.jsonl`:
 
@@ -73,7 +73,7 @@ Run all five structures on 20 train tasks. Read the transcripts for format bugs 
 
 ### 5. Train runs
 
-Run all five structures on all 150 train tasks.
+Run all five structures on all 180 train tasks.
 
 ### 6. Critic and coordinator
 
@@ -95,7 +95,7 @@ We also try the planner without lessons, and without the similar-task results, t
 
 ### 8. Evaluation
 
-Run every structure on all 90 test tasks. That gives us the planner's results and these baselines:
+Run every structure on all 300 test tasks. That gives us the planner's results and these baselines:
 
 - Single agent on everything.
 - Best fixed: the structure with the best train accuracy, used on everything.

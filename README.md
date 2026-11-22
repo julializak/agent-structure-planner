@@ -5,7 +5,7 @@ Picks a multi-agent team structure per problem (GSM8K, HotpotQA, HumanEval), usi
 ## Progress
 
 - [x] Repo setup: config, requirements, folder layout
-- [ ] Step 1: data loading, train/test split, scorers
+- [x] Step 1: data loading, train/test split, scorers
 - [ ] Step 2: team structures
 - [ ] Step 3: runner
 - [ ] Step 4: pilot + cost estimate
@@ -32,4 +32,15 @@ Settings are in `config.yaml`. Keep `seed: 42` so everyone gets the same split.
 
 ## Running
 
-Commands get added here as each step is finished.
+Run from the repo root with the venv active.
+
+**Step 1: data**
+
+```
+python -m pytest tests
+python scripts/prepare_data.py
+```
+
+The tests check the scorers on known right and wrong answers. `prepare_data.py` downloads GSM8K, HotpotQA and HumanEval from Hugging Face (cached in `~/.cache/huggingface`), samples 160 of each with the seed, and writes `data/train.jsonl` (180) and `data/test.jsonl` (300). Both files are committed, so you only need to rerun this to change the sample. The HF_TOKEN and symlink warnings on Windows can be ignored.
+
+Commands for later steps get added here as they're finished.

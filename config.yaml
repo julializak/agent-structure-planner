@@ -14,10 +14,10 @@ prices:
   gpt-4o:                 {prompt: 2.50, completion: 10.00}
   text-embedding-3-small: {prompt: 0.02, completion: 0.00}
 
-# Benchmarks (Step 1). 80 per type = 50 train + 30 test.
+# Benchmarks (Step 1). 160 per type = 60 train + 100 test. HumanEval max is 164.
 data:
-  per_type: 80
-  train_per_type: 50
+  per_type: 160
+  train_per_type: 60
   types: [gsm8k, hotpotqa, humaneval]
   sources:                       # Hugging Face dataset IDs (auto-download)
     gsm8k:     {path: openai/gsm8k,            name: main,       split: test}
