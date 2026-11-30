@@ -1,38 +1,23 @@
 # Data preprocessing
 
-Converts all 15 benchmarks into one shared JSONL format.
+Turns 15 different benchmark datasets into one matching format, so they're easy to use together.
 
-## Schema
-Every row in every file has the same 7 fields:
+## What each row looks like
+Every file has the same 7 columns:
+- **id**: a unique name for the row (e.g. `gsm8k-0001`)
+- **domain**: the topic (math, qa, instruction_following, coding, science)
+- **difficulty**: easy, medium, or hard
+- **source**: which benchmark it came from
+- **question**: what the model gets asked
+- **answer**: the correct answer (or the tests and rules to check it)
+- **eval_type**: how to grade it
 
-| field | example |
-|---|---|
-| id | gsm8k-0001 |
-| domain | math / qa / instruction_following / coding / science |
-| difficulty | easy / medium / hard |
-| source | gsm8k |
-| question | the prompt text |
-| answer | gold answer, alias list, constraint IDs, or test code |
-| eval_type | exact_match / mcq / ifeval_checker / code_exec |
-
-## Usage
+## How to run
 ```bash
 pip install datasets
 python scripts/preprocess.py
 ```
-Output goes to `data/processed/{domain}/{difficulty}/{benchmark}.jsonl`.
+The files land in `data/processed/`, sorted into folders by topic and difficulty.
 
-## Adding a benchmark
-1. Write a converter that maps the raw fields to the schema.
-2. Add `(hf_path, config, split, converter, out_path)` to `BENCHMARKS`.
-3. Print one raw example first to check the field names.
-
-MuSiQue, FollowBench, and IFBench come from GitHub, so load them from local files in `data/raw/`.
-
-## Load everything
-```python
-import pandas as pd
-from glob import glob
-
-df = pd.concat(pd.read_json(f, lines=True) for f in glob("data/processed/*/*/*.jsonl"))
-```
+## Adding a new benchmark
+Write a small function that renames its columns to match the 7 above, then add it to the list in the script.
