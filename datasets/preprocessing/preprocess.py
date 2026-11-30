@@ -1,0 +1,58 @@
+# scripts/preprocess.py
+import json, os
+from datasets import load_dataset
+
+def row(id, domain, difficulty, source, question, answer, eval_type):
+    return dict(id=id, domain=domain, difficulty=difficulty, source=source,
+                question=question, answer=answer, eval_type=eval_type)
+
+# ---- one converter per benchmark ----
+def gsm8k(ex, i):
+    return row(f"gsm8k-{i:04d}", "math", "easy", "gsm8k",
+               ex["question"], ex["answer"].split("####")[-1].strip(), "exact_match")
+
+def math500(ex, i):
+    return row(f"math500-{i:04d}", "math", "medium", "math500",
+               ex["problem"], ex["answer"], "exact_match")
+
+def hotpotqa(ex, i):
+    return row(f"hotpotqa-{i:04d}", "qa", "medium", "hotpotqa",
+               ex["question"], [ex["answer"]], "exact_match")
+
+def ifeval(ex, i):
+    return row(f"ifeval-{i:04d}", "instruction_following", "easy", "ifeval",
+               ex["prompt"], {"ids": ex["instruction_id_list"], "kwargs": ex["kwargs"]},
+               "ifeval_checker")
+
+def humanevalplus(ex, i):
+    return row(f"humanevalplus-{i:04d}", "coding", "easy", "humaneval_plus",
+               ex["prompt"], {"test": ex["test"], "entry_point": ex["entry_point"]},
+               "code_exec")
+
+def arc(difficulty, source):
+    def convert(ex, i):
+        opts = " ".join(f"({l}) {t}" for l, t in zip(ex["choices"]["label"], ex["choices"]["text"]))
+        return row(f"{source}-{i:04d}", "science", difficulty, source,
+                   f'{ex["question"]} {opts}', ex["answerKey"], "mcq")
+    return convert
+
+# ---- registry: (hf_path, config, split, converter, out_path) ----
+BENCHMARKS = [
+    ("openai/gsm8k", "main", "test", gsm8k, "math/easy/gsm8k.jsonl"),
+    ("HuggingFaceH4/MATH-500", None, "test", math500, "math/medium/math500.jsonl"),
+    ("hotpotqa/hotpot_qa", "distractor", "validation", hotpotqa, "qa/medium/hotpotqa.jsonl"),
+    ("google/IFEval", None, "train", ifeval, "instruction_following/easy/ifeval.jsonl"),
+    ("evalplus/humanevalplus", None, "test", humanevalplus, "coding/easy/humaneval_plus.jsonl"),
+    ("allenai/ai2_arc", "ARC-Easy", "test", arc("easy", "arc_easy"), "science/easy/arc_easy.jsonl"),
+    ("allenai/ai2_arc", "ARC-Challenge", "test", arc("medium", "arc_challenge"), "science/medium/arc_challenge.jsonl"),
+    # add the other 8 the same way
+]
+
+for path, config, split, convert, out in BENCHMARKS:
+    ds = load_dataset(path, config, split=split)
+    out = f"data/processed/{out}"
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w") as f:
+        for i, ex in enumerate(ds):
+            f.write(json.dumps(convert(ex, i)) + "\n")
+    print(f"{out}: {len(ds)} rows")
