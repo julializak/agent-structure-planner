@@ -74,6 +74,12 @@ def musique(ex, i):
                ex["question"], [ex["answer"]] + ex["answer_aliases"],
                "exact_match")
 
+def followbench(ex, i):
+    return row(f"followbench-{i:04d}", "instruction_following", "medium", "followbench",
+               ex["instruction"],
+               {"level": ex["level"], "category": ex["category"], "target": ex["target"]},
+               "llm_judge")
+
 def arc(difficulty, source):
     def convert(ex, i):
         opts = " ".join(f"({l}) {t}" for l, t in zip(ex["choices"]["label"], ex["choices"]["text"]))
@@ -98,11 +104,14 @@ BENCHMARKS = [
     ("Idavidrein/gpqa", "gpqa_diamond", "train", gpqa, "science/hard/gpqa_diamond.jsonl"),
     ("allenai/IFBench_test", None, "train", ifbench, "instruction_following/hard/ifbench.jsonl"),
     ("data/raw/musique", None, "validation", musique, "qa/hard/musique.jsonl"),
+    ("data/raw/followbench_merged", None, "train", followbench, "instruction_following/medium/followbench.jsonl"),
 
 ]
 
 for path, config, split, convert, out in BENCHMARKS:
     ds = load_dataset(path, config, split=split)
+    if "followbench" in out:
+        ds = ds.filter(lambda ex: ex["level"] > 0)
     out = f"data/processed/{out}"
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w") as f:
