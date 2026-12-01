@@ -69,6 +69,11 @@ def ifbench(ex, i):
                ex["prompt"], {"ids": ex["instruction_id_list"], "kwargs": ex["kwargs"]},
                               "ifeval_checker")
 
+def musique(ex, i):
+    return row(f"musique-{i:04d}", "qa", "hard", "musique",
+               ex["question"], [ex["answer"]] + ex["answer_aliases"],
+               "exact_match")
+
 def arc(difficulty, source):
     def convert(ex, i):
         opts = " ".join(f"({l}) {t}" for l, t in zip(ex["choices"]["label"], ex["choices"]["text"]))
@@ -92,6 +97,7 @@ BENCHMARKS = [
     ("bigcode/bigcodebench-hard", None, "v0.1.4", bigcodebench, "coding/hard/bigcodebench_hard.jsonl"),
     ("Idavidrein/gpqa", "gpqa_diamond", "train", gpqa, "science/hard/gpqa_diamond.jsonl"),
     ("allenai/IFBench_test", None, "train", ifbench, "instruction_following/hard/ifbench.jsonl"),
+    ("data/raw/musique", None, "validation", musique, "qa/hard/musique.jsonl"),
 
 ]
 

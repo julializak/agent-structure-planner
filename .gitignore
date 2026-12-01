@@ -227,3 +227,4 @@ __marimo__/
 cache/*
 !cache/.gitkeep
 data/processed/science/hard/gpqa_diamond.jsonl
+data/raw/
