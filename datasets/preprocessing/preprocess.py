@@ -9,7 +9,7 @@ def row(id, domain, difficulty, source, question, answer, eval_type):
 # ---- one converter per benchmark ----
 def gsm8k(ex, i):
     return row(f"gsm8k-{i:04d}", "math", "easy", "gsm8k",
-               ex["question"], ex["answer"].split("####")[-1].strip(), "exact_match")
+               ex["question"], ex["answer"].split("####")[-1].strip().replace(",",""), "exact_match")
 
 def math500(ex, i):
     return row(f"math500-{i:04d}", "math", "medium", "math500",
@@ -29,6 +29,21 @@ def humanevalplus(ex, i):
                ex["prompt"], {"test": ex["test"], "entry_point": ex["entry_point"]},
                "code_exec")
 
+def nq_open(ex, i):
+    return row(f"nq_open-{i:04d}", "qa", "easy", "nq_open",
+               ex["question"], ex["answer"], "exact_match")
+
+def mbppplus(ex, i):
+    return row(f"mbpp_plus-{i:04d}", "coding", "medium", "mbpp_plus",
+               ex["prompt"], {"test": ex["test"], "reference": ex["code"]},
+               "code_exec")
+
+def aime(source):
+    def convert(ex, i):
+        return row(f"{source}-{i:04d}", "math", "hard", source,
+                   ex["problem"], str(ex["answer"]), "exact_match")
+    return convert
+
 def arc(difficulty, source):
     def convert(ex, i):
         opts = " ".join(f"({l}) {t}" for l, t in zip(ex["choices"]["label"], ex["choices"]["text"]))
@@ -45,6 +60,10 @@ BENCHMARKS = [
     ("evalplus/humanevalplus", None, "test", humanevalplus, "coding/easy/humaneval_plus.jsonl"),
     ("allenai/ai2_arc", "ARC-Easy", "test", arc("easy", "arc_easy"), "science/easy/arc_easy.jsonl"),
     ("allenai/ai2_arc", "ARC-Challenge", "test", arc("medium", "arc_challenge"), "science/medium/arc_challenge.jsonl"),
+    ("google-research-datasets/nq_open", None, "validation", nq_open, "qa/easy/nq_open.jsonl"),
+    ("evalplus/mbppplus", None, "test", mbppplus, "coding/medium/mbpp_plus.jsonl"),
+    ("HuggingFaceH4/aime_2024", None, "train", aime("aime_2024"), "math/hard/aime_2024.jsonl"),
+    
     # add the other 8 the same way
 ]
 
