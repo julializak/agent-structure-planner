@@ -19,6 +19,7 @@ Reads every run (one team on one question) and reports:
     Usage: python scripts/evaluate.py
 '''
 
+
 # --- 1. Load the runs ---
 print("\n")
 print("\nSTEP 1: LOAD THE RUNS ---------- \n")
@@ -31,31 +32,30 @@ runs = pd.read_json(RUNS_FILE, lines=True)                                  # re
 runs = runs[["task_id", "type", "structure", "score", "total_tokens"]]      # keep only the 5 columns I want
 
 
-## domain/difficulty additions
-## step 1
+## -- domain/difficulty additions [step 1]
 # Domain + difficulty for each dataset (from datasets/readme.md)
 DATASET_INFO = {                                                            # dictionary/lookup table 
     # math                                                                  # give it the dataset name, it will give back (domain, difficulty)
-    "gsm8k": ("math", "easy"),
-    "math500": ("math", "medium"),
-    "aime": ("math", "hard"),
+    "gsm8k":             ("math", "easy"),
+    "math500":           ("math", "medium"),
+    "aime":              ("math", "hard"),
     # q&a
-    "nq_open": ("qa", "easy"),
-    "hotpotqa": ("qa", "medium"),
-    "musique": ("qa", "hard"),
+    "nq_open":           ("qa", "easy"),
+    "hotpotqa":          ("qa", "medium"),
+    "musique":           ("qa", "hard"),
     # instruction following
-    "ifeval": ("instruction_following", "easy"),
-    "followbench": ("instruction_following", "medium"),
-    "ifbench": ("instruction_following", "hard"),
+    "ifeval":            ("instruction_following", "easy"),
+    "followbench":       ("instruction_following", "medium"),
+    "ifbench":           ("instruction_following", "hard"),
     # coding
-    "humaneval": ("coding", "easy"),
-    "humaneval_plus": ("coding", "easy"),
-    "mbpp_plus": ("coding", "medium"),
+    "humaneval":         ("coding", "easy"),
+    "humaneval_plus":    ("coding", "easy"),
+    "mbpp_plus":         ("coding", "medium"),
     "bigcodebench_hard": ("coding", "hard"),
     # science
-    "arc_easy": ("science", "easy"),
-    "arc_challenge": ("science", "medium"),
-    "gpqa": ("science", "hard"),
+    "arc_easy":          ("science", "easy"),
+    "arc_challenge":     ("science", "medium"),
+    "gpqa":              ("science", "hard"),
 }
 
 unknown = ("unknown", "unknown")                                                    # if dataset isn't in list, mark it as unknown instead of crashing
@@ -71,6 +71,7 @@ if missing:
 
 print(f"Loaded {len(runs)} runs")
 print(runs.head())
+
 
 
 
@@ -97,6 +98,7 @@ print(team_scores)
 
 
 
+
 # --- 3. Accuracy per 1,000 tokens ---
 print("\n")
 print("\nSTEP 3: ACCURACY PER 1000 TOKENS ---------- \n")
@@ -108,6 +110,35 @@ team_scores["acc_per_1k_tokens"] = (                                        # ad
 print("\nWith efficiency (accuracy per 1,000 tokens):") 
 print(team_scores.sort_values(["type", "acc_per_1k_tokens"],                # put the most efficient team at the top, within each task type
                               ascending=[True, False]))
+
+
+
+## -- domain/difficulty additions [step 2]
+## add 2 new tables: one by domain and one by difficulty
+def score_by(group_col):                                                    # same grouping as section 2, but works for any column we give it
+    """Accuracy + tokens for each team, grouped by any column."""
+    table = (
+        runs.groupby([group_col, "structure"])
+        .agg(
+            accuracy=("score", "mean"),
+            avg_tokens=("total_tokens", "mean"),
+            n_runs=("score", "count"),
+        )
+        .reset_index()
+    )
+    table["acc_per_1k_tokens"] = table["accuracy"] / table["avg_tokens"] * 1000
+    return table.round(3)
+
+
+by_domain = score_by("domain")                             # each team's scores per DOMAIN (math, qa, coding, ...)
+print("\nBy domain (for H1):")        
+print(by_domain)
+
+by_difficulty = score_by("difficulty")                     # each team's scores per DIFFICULTY (easy, medium, hard)
+print("\nBy difficulty (for H2):")
+print(by_difficulty)
+
+
 
 
 
@@ -193,6 +224,7 @@ print("\nBest team per type:", per_type)
 
 print("\nBaselines:")
 print(pd.DataFrame(baselines))
+
 
 
 
