@@ -1,0 +1,16 @@
+type,structure,accuracy,avg_tokens,n_runs,acc_per_1k_tokens
+gsm8k,chain,1.0,813.29,7,1.23
+gsm8k,debate,1.0,3571.57,7,0.28
+gsm8k,leader_workers,1.0,1125.86,7,0.888
+gsm8k,single,0.86,274.43,7,3.134
+gsm8k,worker_reviewer,0.86,1331.14,7,0.646
+hotpotqa,chain,0.96,4296.86,7,0.223
+hotpotqa,debate,0.96,10655.71,7,0.09
+hotpotqa,leader_workers,0.92,5862.86,7,0.157
+hotpotqa,single,0.87,1414.43,7,0.615
+hotpotqa,worker_reviewer,0.89,4437.71,7,0.201
+humaneval,chain,0.86,1347.57,7,0.638
+humaneval,debate,0.43,4574.0,7,0.094
+humaneval,leader_workers,1.0,1729.0,7,0.578
+humaneval,single,1.0,374.0,7,2.674
+humaneval,worker_reviewer,0.43,1554.71,7,0.277

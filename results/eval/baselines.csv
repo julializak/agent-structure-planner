@@ -1,0 +1,6 @@
+baseline,accuracy,avg_tokens
+one agent,0.909,687.6
+best fixed (leader_workers),0.972,2905.9
+best per type,0.988,1828.0
+random pick,0.869,2890.9
+oracle,0.988,874.4
