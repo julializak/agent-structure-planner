@@ -30,6 +30,45 @@ RUNS_FILE = "results/runs.jsonl"                                            # wh
 runs = pd.read_json(RUNS_FILE, lines=True)                                  # read the file into a table
 runs = runs[["task_id", "type", "structure", "score", "total_tokens"]]      # keep only the 5 columns I want
 
+
+## domain/difficulty additions
+## step 1
+# Domain + difficulty for each dataset (from datasets/readme.md)
+DATASET_INFO = {                                                            # dictionary/lookup table 
+    # math                                                                  # give it the dataset name, it will give back (domain, difficulty)
+    "gsm8k": ("math", "easy"),
+    "math500": ("math", "medium"),
+    "aime": ("math", "hard"),
+    # q&a
+    "nq_open": ("qa", "easy"),
+    "hotpotqa": ("qa", "medium"),
+    "musique": ("qa", "hard"),
+    # instruction following
+    "ifeval": ("instruction_following", "easy"),
+    "followbench": ("instruction_following", "medium"),
+    "ifbench": ("instruction_following", "hard"),
+    # coding
+    "humaneval": ("coding", "easy"),
+    "humaneval_plus": ("coding", "easy"),
+    "mbpp_plus": ("coding", "medium"),
+    "bigcodebench_hard": ("coding", "hard"),
+    # science
+    "arc_easy": ("science", "easy"),
+    "arc_challenge": ("science", "medium"),
+    "gpqa": ("science", "hard"),
+}
+
+unknown = ("unknown", "unknown")                                                    # if dataset isn't in list, mark it as unknown instead of crashing
+runs["domain"] = runs["type"].map(lambda t: DATASET_INFO.get(t, unknown)[0])        # add new column(s)
+runs["difficulty"] = runs["type"].map(lambda t: DATASET_INFO.get(t, unknown)[1])    # fill in each run's domain and difficulty 
+
+missing = sorted(runs.loc[runs["domain"] == "unknown", "type"].unique())            # if missing, tell us which one
+if missing:
+    print("WARNING: no domain/difficulty for:", missing)
+
+
+
+
 print(f"Loaded {len(runs)} runs")
 print(runs.head())
 
@@ -170,4 +209,5 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 team_scores.to_csv(OUT_DIR / "team_scores.csv", index=False)
 pd.DataFrame(baselines).to_csv(OUT_DIR / "baselines.csv", index=False)
 
-print(f"\nSaved tables to {OUT_DIR}/")
+print(f"Saved tables to {OUT_DIR}/")
+print("\n")
