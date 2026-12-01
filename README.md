@@ -61,3 +61,24 @@ python scripts/pilot.py
 Runs every structure on the first 7 train tasks of each type (`pilot.per_type` in config), prints the same table, and estimates the cost of Steps 5-8 from the measured tokens per run, once with the configured meta model and once with gpt-4o.
 
 Commands for later steps get added here as they're finished.
+
+
+
+**Step 5: ...**
+
+
+**Step 6: ...**
+
+
+**Step 7: ...**
+
+
+**Step 8: ...**
+
+```
+python scripts/evaluate.py
+```
+
+Reads `results/runs.jsonl` and saves 2 tables to `results/eval/`: `team_scores.csv` (accuracy, avg tokens and accuracy per 1,000 tokens for each sstructure, per task type) and `baselines.csv` (one agent, best fixed, best per type, random pick, oracle). Makes no API calls. 
+
+Planner comparison and domain/difficulty parts --to be implemented--. 
