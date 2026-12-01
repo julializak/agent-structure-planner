@@ -228,3 +228,4 @@ cache/*
 !cache/.gitkeep
 data/processed/science/hard/gpqa_diamond.jsonl
 data/raw/
+data/final/science/hard/gpqa_diamond.jsonl
