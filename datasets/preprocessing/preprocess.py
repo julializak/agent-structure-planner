@@ -64,6 +64,11 @@ def gpqa(ex, i):
                f'{ex["Question"].strip()} {choices}',
                letters[opts.index(correct)], "mcq")
 
+def ifbench(ex, i):
+    return row(f"ifbench-{i:04d}", "instruction_following", "hard", "ifbench",
+               ex["prompt"], {"ids": ex["instruction_id_list"], "kwargs": ex["kwargs"]},
+                              "ifeval_checker")
+
 def arc(difficulty, source):
     def convert(ex, i):
         opts = " ".join(f"({l}) {t}" for l, t in zip(ex["choices"]["label"], ex["choices"]["text"]))
@@ -86,7 +91,8 @@ BENCHMARKS = [
     ("yentinglin/aime_2025", None, "train", aime("aime_2025"), "math/hard/aime_2025.jsonl"),
     ("bigcode/bigcodebench-hard", None, "v0.1.4", bigcodebench, "coding/hard/bigcodebench_hard.jsonl"),
     ("Idavidrein/gpqa", "gpqa_diamond", "train", gpqa, "science/hard/gpqa_diamond.jsonl"),
-    
+    ("allenai/IFBench_test", None, "train", ifbench, "instruction_following/hard/ifbench.jsonl"),
+
 ]
 
 for path, config, split, convert, out in BENCHMARKS:
