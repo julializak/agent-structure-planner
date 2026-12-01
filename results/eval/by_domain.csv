@@ -1,0 +1,16 @@
+domain,structure,accuracy,avg_tokens,n_runs,acc_per_1k_tokens
+coding,chain,0.857,1347.571,7,0.636
+coding,debate,0.429,4574.0,7,0.094
+coding,leader_workers,1.0,1729.0,7,0.578
+coding,single,1.0,374.0,7,2.674
+coding,worker_reviewer,0.429,1554.714,7,0.276
+math,chain,1.0,813.286,7,1.23
+math,debate,1.0,3571.571,7,0.28
+math,leader_workers,1.0,1125.857,7,0.888
+math,single,0.857,274.429,7,3.123
+math,worker_reviewer,0.857,1331.143,7,0.644
+qa,chain,0.964,4296.857,7,0.224
+qa,debate,0.964,10655.714,7,0.09
+qa,leader_workers,0.917,5862.857,7,0.156
+qa,single,0.869,1414.429,7,0.614
+qa,worker_reviewer,0.893,4437.714,7,0.201

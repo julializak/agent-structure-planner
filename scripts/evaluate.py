@@ -20,7 +20,9 @@ Reads every run (one team on one question) and reports:
 '''
 
 
+########################################################
 # --- 1. Load the runs ---
+########################################################
 print("\n")
 print("\nSTEP 1: LOAD THE RUNS ---------- \n")
 
@@ -75,8 +77,9 @@ print(runs.head())
 
 
 
-
+########################################################
 # --- 2. Accuracy + tokens per team, per task type
+########################################################
     # Teams: single, chain, leader_workers, worker_reviewer, debate
     # Task types: gsm8k, hotpotqa, humaneval 
 print("\n")
@@ -98,8 +101,9 @@ print(team_scores)
 
 
 
-
+########################################################
 # --- 3. Accuracy per 1,000 tokens ---
+########################################################
 print("\n")
 print("\nSTEP 3: ACCURACY PER 1000 TOKENS ---------- \n")
 
@@ -141,8 +145,9 @@ print(by_difficulty)
 
 
 
-
+########################################################
 # 4. --- Baselines ---
+########################################################
 print("\n")
 print("\nSTEP 4: BASELINES ---------- \n")
 
@@ -228,8 +233,9 @@ print(pd.DataFrame(baselines))
 
 
 
-
+########################################################
 # --- 5. Save the tables ---
+########################################################
 print("\n")
 print("\nSTEP 5: SAVE THE TABLES ----------")
 
@@ -238,8 +244,11 @@ from pathlib import Path
 OUT_DIR = Path("results/eval")
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-team_scores.to_csv(OUT_DIR / "team_scores.csv", index=False)
-pd.DataFrame(baselines).to_csv(OUT_DIR / "baselines.csv", index=False)
+team_scores.to_csv(OUT_DIR / "team_scores.csv", index=False)                # team scores
+pd.DataFrame(baselines).to_csv(OUT_DIR / "baselines.csv", index=False)      # baselines
+
+by_domain.to_csv(OUT_DIR / "by_domain.csv", index=False)                    # by domain 
+by_difficulty.to_csv(OUT_DIR / "by_difficulty.csv", index=False)            # by difficuly
 
 print(f"Saved tables to {OUT_DIR}/")
 print("\n")
