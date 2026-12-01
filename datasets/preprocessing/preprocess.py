@@ -51,6 +51,19 @@ def bigcodebench(ex, i):
                 "reference": ex["canonical_solution"]},
                "code_exec")
 
+def gpqa(ex, i):
+    import random
+    opts = [ex["Correct Answer"], ex["Incorrect Answer 1"],
+            ex["Incorrect Answer 2"], ex["Incorrect Answer 3"]]
+    opts = [o.strip() for o in opts]
+    correct = opts[0]
+    random.Random(f"42:{i}").shuffle(opts)
+    letters = "ABCD"
+    choices = " ".join(f"({l}) {o}" for l, o in zip(letters, opts))
+    return row(f"gpqa_diamond-{i:04d}", "science", "hard", "gpqa_diamond",
+               f'{ex["Question"].strip()} {choices}',
+               letters[opts.index(correct)], "mcq")
+
 def arc(difficulty, source):
     def convert(ex, i):
         opts = " ".join(f"({l}) {t}" for l, t in zip(ex["choices"]["label"], ex["choices"]["text"]))
@@ -72,8 +85,8 @@ BENCHMARKS = [
     ("HuggingFaceH4/aime_2024", None, "train", aime("aime_2024"), "math/hard/aime_2024.jsonl"),
     ("yentinglin/aime_2025", None, "train", aime("aime_2025"), "math/hard/aime_2025.jsonl"),
     ("bigcode/bigcodebench-hard", None, "v0.1.4", bigcodebench, "coding/hard/bigcodebench_hard.jsonl"),
+    ("Idavidrein/gpqa", "gpqa_diamond", "train", gpqa, "science/hard/gpqa_diamond.jsonl"),
     
-    # add the other 8 the same way
 ]
 
 for path, config, split, convert, out in BENCHMARKS:

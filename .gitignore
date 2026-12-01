@@ -226,3 +226,4 @@ __marimo__/
 .env
 cache/*
 !cache/.gitkeep
+data/processed/science/hard/gpqa_diamond.jsonl
