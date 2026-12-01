@@ -79,6 +79,6 @@ Commands for later steps get added here as they're finished.
 python scripts/evaluate.py
 ```
 
-Reads `results/runs.jsonl` and saves 2 tables to `results/eval/`: `team_scores.csv` (accuracy, avg tokens and accuracy per 1,000 tokens for each sstructure, per task type) and `baselines.csv` (one agent, best fixed, best per type, random pick, oracle). Makes no API calls. 
+Reads `results/runs.jsonl` and saves 2 tables to `results/eval/`: `team_scores.csv` (accuracy, avg tokens and accuracy per 1,000 tokens for each structure, per task type) and `baselines.csv` (one agent, best fixed, best per type, random pick, oracle). Makes no API calls. 
 
 Planner comparison and domain/difficulty parts --to be implemented--. 
