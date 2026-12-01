@@ -63,6 +63,7 @@ BENCHMARKS = [
     ("google-research-datasets/nq_open", None, "validation", nq_open, "qa/easy/nq_open.jsonl"),
     ("evalplus/mbppplus", None, "test", mbppplus, "coding/medium/mbpp_plus.jsonl"),
     ("HuggingFaceH4/aime_2024", None, "train", aime("aime_2024"), "math/hard/aime_2024.jsonl"),
+    ("yentinglin/aime_2025", None, "train", aime("aime_2025"), "math/hard/aime_2025.jsonl"),
     
     # add the other 8 the same way
 ]
