@@ -44,6 +44,13 @@ def aime(source):
                    ex["problem"], str(ex["answer"]), "exact_match")
     return convert
 
+def bigcodebench(ex, i):
+    return row(f"bigcodebench_hard-{i:04d}", "coding", "hard", "bigcodebench_hard",
+               ex["instruct_prompt"],
+               {"test": ex["test"], "entry_point": ex["entry_point"],
+                "reference": ex["canonical_solution"]},
+               "code_exec")
+
 def arc(difficulty, source):
     def convert(ex, i):
         opts = " ".join(f"({l}) {t}" for l, t in zip(ex["choices"]["label"], ex["choices"]["text"]))
@@ -64,6 +71,7 @@ BENCHMARKS = [
     ("evalplus/mbppplus", None, "test", mbppplus, "coding/medium/mbpp_plus.jsonl"),
     ("HuggingFaceH4/aime_2024", None, "train", aime("aime_2024"), "math/hard/aime_2024.jsonl"),
     ("yentinglin/aime_2025", None, "train", aime("aime_2025"), "math/hard/aime_2025.jsonl"),
+    ("bigcode/bigcodebench-hard", None, "v0.1.4", bigcodebench, "coding/hard/bigcodebench_hard.jsonl"),
     
     # add the other 8 the same way
 ]
