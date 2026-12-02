@@ -12,6 +12,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
+from matplotlib.ticker import FuncFormatter
+
 EVAL_DIR = Path("results/eval")
 FIG_DIR = Path("results/figures")
 FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -67,3 +69,43 @@ print("Saved heatmap.png")
 
 
 # --- Accuracy vs tokens ---
+# up = more accurate
+# left = cheaper
+# best teams -- in the top-left
+types = sorted(scores["type"].unique())
+fig, axes = plt.subplots(1, len(types), figsize=(4 * len(types), 4),        # make one panel per task type
+                         sharey=True, squeeze=False)
+axes = axes[0]
+
+for ax, typ in zip(axes, types):
+    sub = scores[scores["type"] == typ]
+    for team in TEAMS:
+        row = sub[sub["structure"] == team]
+        if row.empty:
+            continue
+        x = row["avg_tokens"].iloc[0]
+        y = row["accuracy"].iloc[0]
+        ax.scatter(x, y, s=80, color=COLORS[team], edgecolor="white",
+                   linewidth=1.5, label=team, zorder=3)
+
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))   # plain numbers with commas
+    ax.tick_params(axis="x", labelrotation=45)                              # diagonal so long numbers fit
+    ax.margins(x=0.15)                                                      # space so dots aren't on the edges
+    ax.set_xlim(left=0)                                                     # start at 0 tokens
+
+    ax.set_title(typ)                              
+    ax.set_xlabel("avg tokens per question")
+    ax.grid(alpha=0.3)
+
+axes[0].set_ylabel("accuracy")
+axes[0].set_ylim(0, 1.05)
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, loc="lower center", ncol=len(TEAMS), frameon=False,
+           bbox_to_anchor=(0.5, 0.05))
+fig.text(0.5, 0.01, "Note: x-axis scales differ per panel.",
+         ha="center", fontsize=8, color="gray")
+fig.suptitle("Accuracy vs. cost (up and to the left is better)")
+fig.tight_layout(rect=(0, 0.12, 1, 1))
+fig.savefig(FIG_DIR / "accuracy_vs_tokens.png", dpi=200)
+plt.close(fig)
+print("Saved accuracy_vs_tokens.png")
