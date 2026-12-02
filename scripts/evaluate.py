@@ -40,7 +40,8 @@ DATASET_INFO = {                                                            # di
     # math                                                                  # give it the dataset name, it will give back (domain, difficulty)
     "gsm8k":             ("math", "easy"),
     "math500":           ("math", "medium"),
-    "aime":              ("math", "hard"),
+    "aime_2024":         ("math", "hard"),
+    "aime_2025":         ("math", "hard"),
     # q&a
     "nq_open":           ("qa", "easy"),
     "hotpotqa":          ("qa", "medium"),
@@ -57,7 +58,7 @@ DATASET_INFO = {                                                            # di
     # science
     "arc_easy":          ("science", "easy"),
     "arc_challenge":     ("science", "medium"),
-    "gpqa":              ("science", "hard"),
+    "gpqa_diamond":      ("science", "hard"),
 }
 
 unknown = ("unknown", "unknown")                                                    # if dataset isn't in list, mark it as unknown instead of crashing
