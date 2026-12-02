@@ -88,3 +88,17 @@ Reads `results/runs.jsonl` and saves 4 tables to `results/eval/`:
 Makes no API calls.
 
 Planner comparison --to be implemented--. 
+
+
+
+**Poster Figures**
+
+```
+python scripts/make_poster_figures.py
+```
+
+Reads the table in `results/eval/` ( need to run `evaluate.py` first) and saves 2 PNGs to `results/figures/`:
+- `heatmap.png`: accuracy for each structure, per task type
+- `accuracy_vs_tokens.png`: accuracy vs. avg tokens, one panel per task type
+
+Currently made from the pilot data. Rerun both scripts once the final runs are in.
