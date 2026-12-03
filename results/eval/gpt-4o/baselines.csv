@@ -1,0 +1,6 @@
+baseline,accuracy,avg_tokens
+one agent,0.656,359.2
+best fixed (debate),0.684,5160.1
+best per type,0.669,1816.5
+random pick,0.651,1891.7
+oracle,0.77,621.4

@@ -14,8 +14,15 @@ import pandas as pd
 
 from matplotlib.ticker import FuncFormatter
 
-EVAL_DIR = Path("results/eval")
-FIG_DIR = Path("results/figures")
+## --- update this to account for now the two model outputs -- ##
+# EVAL_DIR = Path("results/eval")
+# FIG_DIR = Path("results/figures")
+import sys
+MODEL = sys.argv[1] if len(sys.argv) > 1 else "gpt-4o-mini"    # same as evaluate.py
+EVAL_DIR = Path("results/eval") / MODEL                         # read that model's tables
+FIG_DIR = Path("results/figures") / MODEL                       # save that model's figures in its own folder
+print("Model:", MODEL)
+
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 # keep same order and color for each team in every figure
@@ -28,7 +35,7 @@ COLORS = {
     "debate":           "#ee7fac",
 }
 
-scores = pd.read_csv(EVAL_DIR / "team_scores.csv")
+scores = pd.read_csv(EVAL_DIR / "by_domain.csv")   # switch from 14 datasets to the 5 domains
 
 # print the 15 rows of team_scores.csv
 # one row per team per task types
@@ -43,8 +50,8 @@ print(f"Loaded {len(scores)} rows")
 
 
 # --- Heatmap ---
-grid = scores.pivot(index="structure", columns="type", values="accuracy").reindex(TEAMS)    # make rows = teams, and columns = task types
-                                                                                            # reindex = TEAMS in fixed order
+grid = scores.pivot(index="structure", columns="domain", values="accuracy").reindex(TEAMS)    # make rows = teams, and columns = task types
+                                                                                              # reindex = TEAMS in fixed order
 fig, ax = plt.subplots(figsize=(8, 4.5))
 im = ax.imshow(grid.values, cmap="Blues", vmin=0, vmax=1, aspect="auto")                    # draw the grid (darker blue = more accurate) 
 
@@ -58,7 +65,7 @@ for i in range(len(grid.index)):                                        # write 
                 color="white" if value > 0.6 else "black")
 
 fig.colorbar(im, ax=ax, label="accuracy")                               # scale legend on side
-ax.set_title("Accuracy by team and task type")
+ax.set_title("Accuracy by team and domain")
 fig.tight_layout()
 fig.savefig(FIG_DIR / "heatmap.png", dpi=200)                           # save PNG into results/figures/
 plt.close(fig)                                                          # close figure so we don't use memory 
@@ -72,13 +79,13 @@ print("Saved heatmap.png")
 # up = more accurate
 # left = cheaper
 # best teams -- in the top-left
-types = sorted(scores["type"].unique())
+types = sorted(scores["domain"].unique())
 fig, axes = plt.subplots(1, len(types), figsize=(4 * len(types), 4),        # make one panel per task type
                          sharey=True, squeeze=False)
 axes = axes[0]
 
 for ax, typ in zip(axes, types):
-    sub = scores[scores["type"] == typ]
+    sub = scores[scores["domain"] == typ]
     for team in TEAMS:
         row = sub[sub["structure"] == team]
         if row.empty:

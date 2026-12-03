@@ -297,7 +297,7 @@ print("\nSTEP 5: SAVE THE TABLES ----------")
 
 from pathlib import Path
 
-OUT_DIR = Path("results/eval")
+OUT_DIR = Path("results/eval") / MODEL          # each model gets its own folder, e.g. results/eval/gpt-4o
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 team_scores.to_csv(OUT_DIR / "team_scores.csv", index=False)                # team scores
