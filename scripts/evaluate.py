@@ -32,7 +32,12 @@ import pandas as pd                                                         # lo
 # RUNS_FILE = "results/runs.jsonl"                                            # where the resutls will live here
 
 # --- real results --- #
-RUNS_FILE = "results/benchmarks/gpt-4o-mini/runs.jsonl" 
+# RUNS_FILE = "results/benchmarks/gpt-4o-mini/runs.jsonl" 
+# replace this with an option for user to type in the model they want to run 
+import sys
+MODEL = sys.argv[1] if len(sys.argv) > 1 else "gpt-4o-mini"      # model name typed after the command (default: gpt-4o-mini)
+RUNS_FILE = f"results/benchmarks/{MODEL}/runs.jsonl"             # that model's runs
+print("Model:", MODEL)
 
 
 runs = pd.read_json(RUNS_FILE, lines=True)                                  # read the file into a table
