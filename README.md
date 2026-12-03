@@ -13,6 +13,7 @@ Picks a multi-agent team structure per problem (GSM8K, HotpotQA, HumanEval), usi
 - [x] Run all structures on all benchmarks (3,250 runs) + poster figures
 - [x] `--model` option so the same benchmark can run on gpt-4o, results kept per model
 - [x] Run all structures on all benchmarks with gpt-4o ($26.67) + comparison figures
+- [x] Routing comparison: per-domain and per-cell pickers vs. fixed options and the oracle
 - [ ] Step 5: menu on train
 - [ ] Step 6: critic + coordinator, lessons
 - [ ] Step 7: planner
@@ -101,7 +102,19 @@ Makes 4 poster figures from `results/benchmarks/gpt-4o-mini/runs.jsonl` and save
 python scripts/plot_compare.py
 ```
 
-Puts both models on the same plots, saved to `results/benchmarks/compare/`: `comparison.csv` (accuracy, avg tokens and avg cost per task for each model and team) and 5 figures in `figures/`: `accuracy_by_team.png`, `accuracy_vs_cost.png`, `heatmap_diff.png` (gpt-4o minus gpt-4o-mini, per team and cell), `by_difficulty.png` and `baselines.png` (every team and the baselines, test set). Needs `run` done for both models.
+Puts both models on the same plots, saved to `results/benchmarks/compare/`: `comparison.csv` (accuracy, avg tokens and avg cost per task for each model and team) and 6 figures in `figures/`: `accuracy_by_team.png`, `accuracy_vs_cost.png`, `heatmaps.png` (both models' team x cell heatmaps, stacked), `heatmap_diff.png` (gpt-4o minus gpt-4o-mini, per team and cell), `by_difficulty.png` and `baselines.png` (every team and the baselines, test set). Needs `run` done for both models.
+
+**Picking a model and structure per task**
+
+```
+python scripts/route.py
+```
+
+Compares ways of picking one of the 10 options (2 models x 5 structures) for each test task. Nothing is rerun: each pick's score and cost are looked up from the saved runs, and picks are learned on train only.
+- `domain` / `cell`: the best option on train tasks from the same domain or domain/difficulty cell
+- `oracle`: the best option per task, as an upper bound
+
+"Best" is accuracy minus λ × cost ($ per 1,000 tasks), swept over a few λ values to trade accuracy for cost. Results go to `results/benchmarks/routing/`: `routing.csv` and `figures/accuracy_vs_cost.png`.
 
 Commands for later steps get added here as they're finished.
 

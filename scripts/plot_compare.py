@@ -3,13 +3,14 @@ Compares the models on the same plots, from results/benchmarks/<model>/runs.json
 
 Saves to results/benchmarks/compare/:
 1. comparison.csv: accuracy, avg tokens and avg cost per task for each model and team
-2. figures/accuracy_by_team.png: accuracy of each team, one bar per model
+2. figures/accuracy_by_team.png: test accuracy of each team, one bar per model
 3. figures/accuracy_vs_cost.png: accuracy vs. average cost per task, each team's line goes from the small to the big model
 4. figures/heatmap_diff.png: how much the big model gains over the small one, per team and cell
+   figures/heatmaps.png: accuracy per team and cell, one heatmap per model, stacked
 5. figures/by_difficulty.png: accuracy by difficulty, one panel per model
 6. figures/baselines.png: test accuracy of every team and the baselines, for each model
 
-Plots use all tasks (train + test) except baselines.png (test only).
+Plots use all tasks (train + test) except accuracy_by_team.png and baselines.png (test only).
 Usage: python scripts/plot_compare.py   (run run_benchmarks.py for both models first)
 '''
 import json
@@ -49,16 +50,18 @@ print(table.round(4))
 x = np.arange(len(TEAMS))
 
 
-# --- 1. Accuracy by team ---
+# --- 1. Accuracy by team (test set, so it matches the routing plot) ---
+test_ids = set(json.load(open("data/splits.json"))["test"])
+test_acc = runs[runs["task_id"].isin(test_ids)].groupby(["model", "structure"])["score"].mean()
 fig, ax = plt.subplots(figsize=(8, 4))
 for i, model in enumerate(MODELS):
-    acc = table.loc[model, "accuracy"]
+    acc = test_acc.loc[model].reindex(TEAMS)
     bars = ax.bar(x + (i - 0.5) * 0.4, acc, width=0.4, label=model)
     ax.bar_label(bars, fmt="%.2f")
 ax.set_xticks(x, TEAMS)
 ax.set_ylim(0, 1)
-ax.set_ylabel("accuracy")
-ax.set_title("Accuracy by team (all 650 tasks)")
+ax.set_ylabel("test accuracy")
+ax.set_title("Accuracy by team (test set, 390 tasks)")
 ax.legend()
 fig.tight_layout()
 fig.savefig(FIG_DIR / "accuracy_by_team.png", dpi=200)
@@ -104,6 +107,23 @@ fig.savefig(FIG_DIR / "heatmap_diff.png", dpi=200)
 plt.close(fig)
 print("Saved heatmap_diff.png")
 
+# Both models' accuracy heatmaps, one above the other, same colour scale
+fig, axes = plt.subplots(len(MODELS), 1, figsize=(14, 7.5), sharex=True)
+for ax, model in zip(axes, MODELS):
+    im = ax.imshow(grid[model].values, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    ax.set_yticks(range(len(TEAMS)), labels=TEAMS)
+    for i in range(len(TEAMS)):
+        for j in range(len(cells)):
+            value = grid[model].values[i, j]
+            ax.text(j, i, f"{value:.2f}", ha="center", va="center", color="white" if value > 0.6 else "black")
+    ax.set_title(model)
+axes[-1].set_xticks(range(len(cells)), labels=[c.replace("instruction_following", "instr.") for c in cells])
+fig.colorbar(im, ax=axes, label="accuracy")
+fig.suptitle("Accuracy by team and task type")
+fig.savefig(FIG_DIR / "heatmaps.png", dpi=200, bbox_inches="tight")
+plt.close(fig)
+print("Saved heatmaps.png")
+
 
 # --- 4. Accuracy by difficulty ---
 fig, axes = plt.subplots(1, len(MODELS), figsize=(11, 4), sharey=True)
@@ -126,7 +146,6 @@ print("Saved by_difficulty.png")
 # --- 5. Every team and the baselines (test set) ---
 # The 5 teams, then the baselines that pick a team per task. "single" and "best fixed" are left
 # out of baselines.csv here because they're already among the teams (best fixed is debate for both).
-test_ids = set(json.load(open("data/splits.json"))["test"])
 test = runs[runs["task_id"].isin(test_ids)]
 rows = {}
 for model in MODELS:

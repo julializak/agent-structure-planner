@@ -1,0 +1,28 @@
+method,lam,accuracy,cost_per_1k,share_gpt-4o
+fixed gpt-4o-mini/single,,0.583,0.1263,0.0
+fixed gpt-4o-mini/chain,,0.5806,0.2782,0.0
+fixed gpt-4o-mini/leader_workers,,0.5722,0.3445,0.0
+fixed gpt-4o-mini/worker_reviewer,,0.5373,0.4164,0.0
+fixed gpt-4o-mini/debate,,0.5803,1.092,0.0
+fixed gpt-4o/single,,0.6562,2.2132,1.0
+fixed gpt-4o/chain,,0.6743,5.2231,1.0
+fixed gpt-4o/leader_workers,,0.6452,5.6765,1.0
+fixed gpt-4o/worker_reviewer,,0.5952,6.9299,1.0
+fixed gpt-4o/debate,,0.6843,21.1683,1.0
+oracle,,0.7986,0.7943,0.1051
+domain,0.0,0.687,12.93,1.0
+cell,0.0,0.6561,7.5349,0.7692
+domain,0.001,0.6793,10.4322,1.0
+cell,0.001,0.6561,7.5349,0.7692
+domain,0.002,0.6511,4.4991,1.0
+cell,0.002,0.6253,3.9352,0.7692
+domain,0.005,0.6485,2.9321,1.0
+cell,0.005,0.6228,3.0414,0.6923
+domain,0.01,0.6511,2.0043,0.7692
+cell,0.01,0.6077,1.5775,0.5385
+domain,0.02,0.6088,0.5128,0.2308
+cell,0.02,0.6103,1.2866,0.4615
+domain,0.05,0.6088,0.5128,0.2308
+cell,0.05,0.5975,0.5595,0.3077
+domain,0.1,0.5843,0.1781,0.0
+cell,0.1,0.5825,0.3397,0.0769
