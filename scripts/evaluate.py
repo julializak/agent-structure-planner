@@ -28,7 +28,12 @@ print("\nSTEP 1: LOAD THE RUNS ---------- \n")
 
 import pandas as pd                                                         # load pandas (for the tables)
 
-RUNS_FILE = "results/runs.jsonl"                                            # where the resutls will live here
+# --- pilot data --- #
+# RUNS_FILE = "results/runs.jsonl"                                            # where the resutls will live here
+
+# --- real results --- #
+RUNS_FILE = "results/benchmarks/gpt-4o-mini/runs.jsonl" 
+
 
 runs = pd.read_json(RUNS_FILE, lines=True)                                  # read the file into a table
 runs = runs[["task_id", "type", "structure", "score", "total_tokens"]]      # keep only the 5 columns I want
@@ -70,6 +75,28 @@ if missing:
     print("WARNING: no domain/difficulty for:", missing)
 
 
+
+
+### -------------------------------------------------------------------------- ## 
+### ------------- add in train/test split so the numbers are fair ------------ ## 
+## before this, my baseline was just picking and scoring on the same questions ## 
+##              this makes them look better than they actually are             ## 
+### -------------------------------------------------------------------------- ## 
+
+# split: 20 train + 30 test questions per benchmark
+import json
+with open("data/splits.json") as f:                     # open the list of train/test question ids
+    split = json.load(f)
+
+part = {}                                               # lookup: question id -> "train" or "test"
+for name in ["train", "test"]:
+    for task_id in split[name]:
+        part[task_id] = name
+
+runs["part"] = runs["task_id"].map(part)                # new column: is this run train or test?
+print(runs["part"].value_counts())                      # check: how many runs in each
+
+### -------------------------------------------------------------------------- ## 
 
 
 print(f"Loaded {len(runs)} runs")
@@ -156,6 +183,20 @@ scores = runs.pivot_table(index="task_id", columns="structure", values="score") 
 tokens = runs.pivot_table(index="task_id", columns="structure", values="total_tokens")          # same thing, but tokens instead of score
 task_type = runs.groupby("task_id")["type"].first()                                             # remember which type each of the questions are
 
+
+### -------------------------------------------------------------------------- ###
+### ------------- add in train/test split so the numbers are fair ------------ ###
+### ------------- make the baselines score only on test questions ------------ ###
+### -------------------------------------------------------------------------- ### 
+question_part = runs.groupby("task_id")["part"].first()                 # train or test, per question
+train_ids = question_part[question_part == "train"].index               # questions used to PICK teams
+test_ids = question_part[question_part == "test"].index                 # questions used to SCORE them
+
+### -------------------------------------------------------------------------- ###
+
+
+
+
 print("\nScore per question (rows) and team (columns):")
 print(scores.head())                                                                            # just print first 5 rows to check
 
@@ -167,8 +208,11 @@ print(scores.head())                                                            
 # returns the accuracy + average tokens for the choices
 def summarize(name, picks):
     """picks = which team gets used for each question."""
-    acc = [scores.loc[t, picks[t]] for t in scores.index]
-    tok = [tokens.loc[t, picks[t]] for t in scores.index]
+    # acc = [scores.loc[t, picks[t]] for t in scores.index]         # change to fit for train/test
+    # tok = [tokens.loc[t, picks[t]] for t in scores.index]         # change to fit for train/test
+    acc = [scores.loc[t, picks[t]] for t in test_ids]               # fixed once train/test implmented
+    tok = [tokens.loc[t, picks[t]] for t in test_ids]               # fixed once train/test implmented
+
     return {
         "baseline": name,
         "accuracy": round(sum(acc) / len(acc), 3),
@@ -191,8 +235,13 @@ baselines = []
 # One agent: always use "single"
 baselines.append(summarize("one agent", {t: "single" for t in scores.index}))
 
+
+### -------------------------------------------------------------------------- ###
+### ---------------------- update for train/test split  ---------------------- ###
+### ----------- make the baselines choose using train questions only --------- ###
+### -------------------------------------------------------------------------- ###
 # Best fixed team: the one team that's best overall, used for everything
-fixed = best_team(scores.index)
+fixed = best_team(train_ids)   # changed scores.index to train_ids
 baselines.append(summarize(f"best fixed ({fixed})", {t: fixed for t in scores.index}))
 
 
@@ -201,7 +250,8 @@ baselines.append(summarize(f"best fixed ({fixed})", {t: fixed for t in scores.in
 # for each type (gsm8k, hotpotqa, humaneval), it finds that type's best team
 per_type = {}
 for typ in task_type.unique():
-    ids = task_type[task_type == typ].index
+    # ids = task_type[task_type == typ].index
+    ids = [t for t in train_ids if task_type[t] == typ]             # change for train/test implementation
     per_type[typ] = best_team(ids)
 baselines.append(summarize("best per type", {t: per_type[task_type[t]] for t in scores.index}))
 
@@ -211,8 +261,8 @@ baselines.append(summarize("best per type", {t: per_type[task_type[t]] for t in 
 # !! this is the floor -- our planner has to beat this. if it can't do better than picking blindly, it isn't actually learning anything
 baselines.append({
     "baseline": "random pick",
-    "accuracy": round(scores.mean(axis=1).mean(), 3),
-    "avg_tokens": round(tokens.mean(axis=1).mean(), 1),
+    "accuracy": round(scores.loc[test_ids].mean(axis=1).mean(), 3),           # add .loc[test_ids] to inplement train/test
+    "avg_tokens": round(tokens.loc[test_ids].mean(axis=1).mean(), 1),         # add .loc[test_ids] to inplement train/test
 })
 
 # Oracle: for each question, the best team in hindsight (ties -> fewer tokens)
