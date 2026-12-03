@@ -1,22 +1,28 @@
 '''
-Plots for the poster from results/benchmarks/runs.jsonl.
+Plots for the poster from results/benchmarks/<model>/runs.jsonl.
 
-Saves PNGs to results/benchmarks/figures/:
+Saves PNGs to results/benchmarks/<model>/figures/:
 1. heatmap.png: accuracy for each team in each domain/difficulty cell
 2. accuracy_vs_tokens.png: accuracy vs. average tokens, one panel per domain
 3. by_difficulty.png: accuracy for each team on easy, medium and hard tasks
-4. baselines.png: test accuracy of the baselines
+4. baselines.png: test accuracy of every team and the baselines
 
 Plots 1-3 use all tasks (train + test). Plot 4 uses test only.
-Run `python scripts/run_benchmarks.py run` first. Usage: python scripts/plot_benchmarks.py
+Run `python scripts/run_benchmarks.py run` first.
+Usage: python scripts/plot_benchmarks.py [--model gpt-4o]   (default gpt-4o-mini)
 '''
+import argparse
 import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
-RESULTS = Path("results/benchmarks")
+parser = argparse.ArgumentParser()
+parser.add_argument("--model", default="gpt-4o-mini")
+args = parser.parse_args()
+
+RESULTS = Path("results/benchmarks") / args.model
 FIG_DIR = RESULTS / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -45,7 +51,7 @@ for i in range(len(TEAMS)):
         ax.text(j, i, f"{value:.2f}", ha="center", va="center",
                 color="white" if value > 0.6 else "black")
 fig.colorbar(im, ax=ax, label="accuracy")
-ax.set_title("Accuracy by team and task type")
+ax.set_title(f"Accuracy by team and task type ({args.model})")
 fig.tight_layout()
 fig.savefig(FIG_DIR / "heatmap.png", dpi=200)
 plt.close(fig)
@@ -77,7 +83,7 @@ for team in TEAMS:
     ax.plot(LEVELS, by_level[team], marker="o", label=team)
 ax.set_ylim(0, 1)
 ax.set_ylabel("accuracy")
-ax.set_title("Accuracy by difficulty")
+ax.set_title(f"Accuracy by difficulty ({args.model})")
 ax.legend()
 fig.tight_layout()
 fig.savefig(FIG_DIR / "by_difficulty.png", dpi=200)
@@ -85,17 +91,22 @@ plt.close(fig)
 print("Saved by_difficulty.png")
 
 
-# --- 4. Baselines (test set, from run_benchmarks.py summary) ---
-baselines = pd.read_csv(RESULTS / "baselines.csv")
-test = baselines[baselines["part"] == "test"]
-fig, ax = plt.subplots(figsize=(7, 4))
-ax.barh(test["baseline"], test["accuracy"])
+# --- 4. Every team and the baselines (test set) ---
+# "single" and "best fixed" are left out of baselines.csv because they're already among the teams.
+teams = runs[runs["part"] == "test"].groupby("structure")[["score", "total_tokens"]].mean().reindex(TEAMS)
+teams.columns = ["accuracy", "avg_tokens"]
+baselines = pd.read_csv(RESULTS / "baselines.csv").query("part == 'test'").set_index("baseline")
+baselines = baselines[~baselines.index.str.startswith(("single", "best fixed"))][["accuracy", "avg_tokens"]]
+test = pd.concat([teams, baselines])
+fig, ax = plt.subplots(figsize=(7, 5))
+ax.barh(test.index, test["accuracy"])
 for y, (acc, tok) in enumerate(zip(test["accuracy"], test["avg_tokens"])):
     ax.text(acc + 0.01, y, f"{acc:.2f} ({tok:,.0f} tokens)", va="center")
+ax.axhline(len(TEAMS) - 0.5, color="gray", linewidth=0.8)
 ax.invert_yaxis()
 ax.set_xlim(0, 1)
 ax.set_xlabel("test accuracy")
-ax.set_title("Baselines on the test set")
+ax.set_title(f"Every team and the baselines on the test set ({args.model})")
 fig.tight_layout()
 fig.savefig(FIG_DIR / "baselines.png", dpi=200)
 plt.close(fig)

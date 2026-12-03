@@ -11,6 +11,8 @@ Picks a multi-agent team structure per problem (GSM8K, HotpotQA, HumanEval), usi
 - [x] Step 4: pilot + cost estimate (5 structures x 21 tasks; full plan estimated at $4-15)
 - [x] All benchmarks hooked up: loader for `data/final/`, train/test split, scorers for 13 of 15 cells (FollowBench and BigCodeBench left out for now)
 - [x] Run all structures on all benchmarks (3,250 runs) + poster figures
+- [x] `--model` option so the same benchmark can run on gpt-4o, results kept per model
+- [x] Run all structures on all benchmarks with gpt-4o ($26.67) + comparison figures
 - [ ] Step 5: menu on train
 - [ ] Step 6: critic + coordinator, lessons
 - [ ] Step 7: planner
@@ -75,17 +77,31 @@ The split is in `data/splits.json`: 20 train and 30 test tasks from every domain
 
 `pilot` runs the 5 structures on 3 train tasks per cell (195 runs, about $0.08) and prints the usual table plus how many replies had no `FINAL ANSWER` line, to catch cut-off answers.
 
-`run` runs the 5 structures on every task in the split (650 tasks, about 3,250 runs, roughly $1.50). Runs go to `results/benchmarks/runs.jsonl` (not committed). It can be stopped and restarted like `run_menu.py`, and the pilot's runs come free from the cache. At the end it saves two tables to `results/benchmarks/`:
+`run` runs the 5 structures on every task in the split (650 tasks, about 3,250 runs, roughly $1.50). Runs go to `results/benchmarks/gpt-4o-mini/runs.jsonl` (not committed). It can be stopped and restarted like `run_menu.py`, and the pilot's runs come free from the cache. At the end it saves two tables to the same folder:
 - `summary.csv`: accuracy and avg tokens per structure, by cell, domain and difficulty, for train and test separately
 - `baselines.csv`: single, best fixed, best per domain, random pick and oracle. Best fixed and best per domain are chosen on train, then scored on test.
 
 `python scripts/run_benchmarks.py summary` rebuilds the tables without running anything.
 
+To run the same tasks on a bigger model, add `--model` (it needs a price in `config.yaml`):
+
+```
+python scripts/run_benchmarks.py run --model gpt-4o --workers 8
+```
+
+Each model gets its own folder, `results/benchmarks/<model>/`, so nothing is overwritten. All 5 structures on gpt-4o cost about $25. Each run row now records `model` and `cost_usd` (the older gpt-4o-mini rows don't have them).
+
 ```
 python scripts/plot_benchmarks.py
 ```
 
-Makes 4 poster figures from `results/benchmarks/runs.jsonl` and saves them to `results/benchmarks/figures/`: `heatmap.png` (team x cell), `accuracy_vs_tokens.png` (one panel per domain), `by_difficulty.png` and `baselines.png` (test set). The first three use train and test together (50 tasks per cell). Needs `run_benchmarks.py run` first.
+Makes 4 poster figures from `results/benchmarks/gpt-4o-mini/runs.jsonl` and saves them to `results/benchmarks/gpt-4o-mini/figures/` (`--model gpt-4o` for the other one): `heatmap.png` (team x cell), `accuracy_vs_tokens.png` (one panel per domain), `by_difficulty.png` and `baselines.png` (every team and the baselines, test set). The first three use train and test together (50 tasks per cell). Needs `run_benchmarks.py run` first.
+
+```
+python scripts/plot_compare.py
+```
+
+Puts both models on the same plots, saved to `results/benchmarks/compare/`: `comparison.csv` (accuracy, avg tokens and avg cost per task for each model and team) and 5 figures in `figures/`: `accuracy_by_team.png`, `accuracy_vs_cost.png`, `heatmap_diff.png` (gpt-4o minus gpt-4o-mini, per team and cell), `by_difficulty.png` and `baselines.png` (every team and the baselines, test set). Needs `run` done for both models.
 
 Commands for later steps get added here as they're finished.
 

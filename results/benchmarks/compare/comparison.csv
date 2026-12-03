@@ -1,0 +1,11 @@
+model,structure,accuracy,avg_tokens,avg_cost_usd
+gpt-4o-mini,single,0.60817,348.27846,0.00013
+gpt-4o-mini,chain,0.60111,1038.52462,0.00028
+gpt-4o-mini,leader_workers,0.57672,1384.69077,0.00034
+gpt-4o-mini,worker_reviewer,0.54397,1476.87385,0.00043
+gpt-4o-mini,debate,0.61349,4637.7,0.0011
+gpt-4o,single,0.67242,356.21692,0.00219
+gpt-4o,chain,0.68315,1118.95692,0.00522
+gpt-4o,leader_workers,0.66058,1356.86154,0.0056
+gpt-4o,worker_reviewer,0.61554,1452.39385,0.00697
+gpt-4o,debate,0.69413,5130.94308,0.02105

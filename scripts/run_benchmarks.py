@@ -5,6 +5,9 @@ Usage:
     python scripts/run_benchmarks.py pilot      # 5 structures x 3 train tasks per cell
     python scripts/run_benchmarks.py run        # 5 structures x every task in the split, then summary
     python scripts/run_benchmarks.py summary    # summary tables from the saved runs only
+
+pilot, run and summary take --model (default: task_model in config.yaml). Each model's
+results go to their own folder, results/benchmarks/<model>/.
 """
 import argparse
 import json
@@ -32,6 +35,12 @@ def cmd_split(cfg, args):
     print(f"saved {out}")
 
 
+def out_dir(cfg):
+    d = path(cfg, "results") / "benchmarks" / cfg["models"]["task_model"]
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def cmd_pilot(cfg, args):
     per_cell = cfg["split"]["pilot_per_cell"]
     count, tasks = Counter(), []
@@ -41,7 +50,7 @@ def cmd_pilot(cfg, args):
             tasks.append(t)
             count[cell] += 1
 
-    out = path(cfg, "results") / "benchmarks" / "pilot_runs.jsonl"
+    out = out_dir(cfg) / "pilot_runs.jsonl"
     rows = run_many(list(load_all(path(cfg, "structures")).values()), tasks, cfg, out, args.workers)
     if rows:
         print_summary(rows, cfg)
@@ -61,7 +70,8 @@ def all_tasks(cfg):
 
 def cmd_run(cfg, args):
     """Every structure on every task of the split (train and test)."""
-    out = path(cfg, "results") / "benchmarks" / "runs.jsonl"
+    out = out_dir(cfg) / "runs.jsonl"
+    print(f"model: {cfg['models']['task_model']}, saving to {out}")
     run_many(list(load_all(path(cfg, "structures")).values()), all_tasks(cfg), cfg, out, args.workers)
     print_spent(cfg)
     cmd_summary(cfg, args)
@@ -78,7 +88,9 @@ def cmd_summary(cfg, args):
     Choices for the 'best fixed' and 'best per domain' baselines are made on train only."""
     import pandas as pd
 
-    runs_file = path(cfg, "results") / "benchmarks" / "runs.jsonl"
+    runs_file = out_dir(cfg) / "runs.jsonl"
+    if not runs_file.exists():
+        sys.exit(f"no runs yet at {runs_file}")
     with open(path(cfg, "data") / "splits.json", encoding="utf-8") as f:
         split = json.load(f)
     part = {i: name for name in ["train", "test"] for i in split[name]}
@@ -132,9 +144,9 @@ def cmd_summary(cfg, args):
                                      key=lambda s: tokens.loc[t, s]))
     baselines = pd.DataFrame(rows).round(3)
 
-    out_dir = runs_file.parent
-    summary.to_csv(out_dir / "summary.csv", index=False)
-    baselines.to_csv(out_dir / "baselines.csv", index=False)
+    folder = runs_file.parent
+    summary.to_csv(folder / "summary.csv", index=False)
+    baselines.to_csv(folder / "baselines.csv", index=False)
 
     pd.set_option("display.width", 200)
     for name in ["train", "test"]:
@@ -145,7 +157,7 @@ def cmd_summary(cfg, args):
     print("\nBaselines (best fixed and best per domain are chosen on train):")
     print(baselines.to_string(index=False))
     print(f"\nBest per domain on train: {per_domain}")
-    print(f"saved {out_dir / 'summary.csv'} and {out_dir / 'baselines.csv'}")
+    print(f"saved {folder / 'summary.csv'} and {folder / 'baselines.csv'}")
 
 
 def main():
@@ -153,14 +165,18 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("split")
     sp.add_argument("--force", action="store_true")
-    pp = sub.add_parser("pilot")
-    pp.add_argument("--workers", type=int, default=None)
-    bp = sub.add_parser("run")
-    bp.add_argument("--workers", type=int, default=None)
-    sub.add_parser("summary")
+    for name in ["pilot", "run", "summary"]:
+        p = sub.add_parser(name)
+        p.add_argument("--model", default=None, help="task model, e.g. gpt-4o (default: config.yaml)")
+        if name != "summary":
+            p.add_argument("--workers", type=int, default=None)
     args = ap.parse_args()
 
     cfg = load_config()
+    if getattr(args, "model", None):
+        if args.model not in cfg["prices"]:
+            sys.exit(f"no price for {args.model} in config.yaml; add it under prices first")
+        cfg["models"]["task_model"] = args.model
     {"split": cmd_split, "pilot": cmd_pilot, "run": cmd_run, "summary": cmd_summary}[args.cmd](cfg, args)
 
 
