@@ -9,7 +9,7 @@ import threading
 
 from src import llm
 from src.structures import TOPOLOGIES, steps
-from src.tasks import exact_match, final_answer, format_instruction, score
+from src.tasks import check_rules, exact_match, exact_match_any, final_answer, format_for, score
 
 _write_lock = threading.Lock()
 
@@ -36,7 +36,7 @@ def user_prompt(visible, is_final, task):
         history = "(none yet)"
     text = f"Messages so far:\n{history}\n\n"
     if is_final:
-        text += "This is the last turn. Give the team's final answer.\n" + format_instruction(task["type"])
+        text += "This is the last turn. Give the team's final answer.\n" + format_for(task)
     else:
         text += "Write your message now."
     return text
@@ -71,13 +71,14 @@ def run(structure, task, cfg):
             cached += reply["cached"]
 
     output = transcript[-1]["content"]
+    is_code = task["type"] == "humaneval" or task.get("eval_type") == "code_exec"
     result = {
         "task_id": task["task_id"],
         "type": task["type"],
+        **{k: task[k] for k in ["domain", "difficulty", "eval_type"] if k in task},
         "structure": structure["name"],
         "answer": output,
-        "score": score(task, output, **({"timeout": cfg["run"]["code_timeout_s"]}
-                                         if task["type"] == "humaneval" else {})),
+        "score": score(task, output, **({"timeout": cfg["run"]["code_timeout_s"]} if is_code else {})),
         "prompt_tokens": prompt_tokens,
         "completion_tokens": completion_tokens,
         "total_tokens": prompt_tokens + completion_tokens,
@@ -85,7 +86,12 @@ def run(structure, task, cfg):
         "cached_calls": cached,
         "transcript": transcript,
     }
-    if task["type"] == "hotpotqa":
+    if task["type"] in {"nq_open", "hotpotqa", "musique"} and "eval_type" in task:
+        result["exact_match"] = exact_match_any(task, output)
+    elif task["type"] in {"ifeval", "ifbench"} and "eval_type" in task:
+        _, strict = check_rules(task, output)
+        result["all_rules_strict"] = float(all(strict))   # the number IFEval/IFBench papers report
+    elif task["type"] == "hotpotqa":
         ans = final_answer(output)
         result["exact_match"] = exact_match(ans, task["answer"]) if ans else 0.0
     return result

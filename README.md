@@ -9,6 +9,8 @@ Picks a multi-agent team structure per problem (GSM8K, HotpotQA, HumanEval), usi
 - [x] Step 2: team structures
 - [x] Step 3: runner (smoke test: 5 structures x 15 tasks, $0.05; rerun from cache $0)
 - [x] Step 4: pilot + cost estimate (5 structures x 21 tasks; full plan estimated at $4-15)
+- [x] All benchmarks hooked up: loader for `data/final/`, train/test split, scorers for 13 of 15 cells (FollowBench and BigCodeBench left out for now)
+- [x] Run all structures on all benchmarks (3,250 runs) + poster figures
 - [ ] Step 5: menu on train
 - [ ] Step 6: critic + coordinator, lessons
 - [ ] Step 7: planner
@@ -26,9 +28,11 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+`requirements.txt` installs AllenAI's `ifbench` from GitHub (the IFEval/IFBench rule checkers); it downloads a few NLTK files the first time it's imported.
+
 Copy `.env.example` to `.env` and add your OpenAI key. Save it as UTF-8.
 
-Settings are in `config.yaml`. Keep `seed: 42` so everyone gets the same split.
+Settings are in `config.yaml`. Keep `seed: 1` so everyone gets the same split. (The 1,000-item caps in `data/final/` used seed 42; that's separate.)
 
 ## Running
 
@@ -59,6 +63,29 @@ python scripts/pilot.py
 ```
 
 Runs every structure on the first 7 train tasks of each type (`pilot.per_type` in config), prints the same table, and estimates the cost of Steps 5-8 from the measured tokens per run, once with the configured meta model and once with gpt-4o.
+
+**All benchmarks (`data/final/`)**
+
+```
+python scripts/run_benchmarks.py pilot
+python scripts/run_benchmarks.py run
+```
+
+The split is in `data/splits.json`: 20 train and 30 test tasks from every domain x difficulty cell, seed 1. It's committed, so everyone runs the same tasks (`run_benchmarks.py split --force` rebuilds it). GPQA is included by ID; if your local GPQA file is missing, those tasks are skipped with a warning. FollowBench and BigCodeBench are left out for now (`split.exclude` in `config.yaml`), which leaves 13 cells.
+
+`pilot` runs the 5 structures on 3 train tasks per cell (195 runs, about $0.08) and prints the usual table plus how many replies had no `FINAL ANSWER` line, to catch cut-off answers.
+
+`run` runs the 5 structures on every task in the split (650 tasks, about 3,250 runs, roughly $1.50). Runs go to `results/benchmarks/runs.jsonl` (not committed). It can be stopped and restarted like `run_menu.py`, and the pilot's runs come free from the cache. At the end it saves two tables to `results/benchmarks/`:
+- `summary.csv`: accuracy and avg tokens per structure, by cell, domain and difficulty, for train and test separately
+- `baselines.csv`: single, best fixed, best per domain, random pick and oracle. Best fixed and best per domain are chosen on train, then scored on test.
+
+`python scripts/run_benchmarks.py summary` rebuilds the tables without running anything.
+
+```
+python scripts/plot_benchmarks.py
+```
+
+Makes 4 poster figures from `results/benchmarks/runs.jsonl` and saves them to `results/benchmarks/figures/`: `heatmap.png` (team x cell), `accuracy_vs_tokens.png` (one panel per domain), `by_difficulty.png` and `baselines.png` (test set). The first three use train and test together (50 tasks per cell). Needs `run_benchmarks.py run` first.
 
 Commands for later steps get added here as they're finished.
 

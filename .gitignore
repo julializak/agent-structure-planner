@@ -229,3 +229,6 @@ cache/*
 data/processed/science/hard/gpqa_diamond.jsonl
 data/raw/
 data/final/science/hard/gpqa_diamond.jsonl
+
+# benchmark runs (large; summary tables are committed instead)
+results/benchmarks/*runs.jsonl

@@ -24,6 +24,13 @@ data:
     hotpotqa:  {path: hotpotqa/hotpot_qa,      name: distractor, split: validation}
     humaneval: {path: openai/openai_humaneval, name: null,       split: test}
 
+# Train/test split of data/final/ (scripts/run_benchmarks.py).
+# Counts are per domain x difficulty cell (15 cells).
+split:
+  per_cell: {train: 20, test: 30}
+  pilot_per_cell: 3              # train tasks per cell in the pilot
+  exclude: [bigcodebench_hard, followbench]   # left out for now (hard to score); IDs stay in splits.json
+
 # Running teams (Steps 3-8).
 run:
   workers: 4                     # tasks run in parallel

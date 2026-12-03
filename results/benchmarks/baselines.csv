@@ -1,0 +1,11 @@
+part,baseline,accuracy,avg_tokens,n_tasks
+train,single,0.646,348.223,260
+train,best fixed (debate),0.663,4684.912,260
+train,best per domain,0.671,1799.512,260
+train,random pick,0.616,1793.948,260
+train,oracle,0.748,528.688,260
+test,single,0.583,348.315,390
+test,best fixed (debate),0.58,4606.226,390
+test,best per domain,0.583,1749.731,390
+test,random pick,0.571,1766.057,390
+test,oracle,0.711,532.872,390

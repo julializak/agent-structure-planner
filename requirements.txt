@@ -7,3 +7,5 @@ pandas>=2.0
 matplotlib>=3.8
 scikit-learn>=1.4
 pytest>=8.0
+math-verify[antlr4_13_2]>=0.9
+ifbench @ git+https://github.com/allenai/IFBench@488918665d53f867fa908a293769ec6e71e74aec
