@@ -132,13 +132,19 @@ Commands for later steps get added here as they're finished.
 **Step 8: Evaluation**
 
 ```
-python scripts/evaluate.py
+python scripts/evaluate.py gpt-4o-mini
+python scripts/evaluate.py gpt-4o
 ```
 
-Reads `results/runs.jsonl` and saves 4 tables to `results/eval/`:
-- `team_scores.csv` (accuracy, avg tokens and accuracy per 1,000 tokens for each structure, per task type)
-- `baselines.csv` (one agent, best fixed, best per type, random pick, oracle)
-- `by_domain.csv` (the same scores, grouped by domain)
+The word after `evaluate.py` picks which model's runs to read: `results/benchmarks/<model>/runs.jsonl`. If you leave it out, default uses `gpt-4o-mini`. You need that model's `runs.jsonl` first (it's not in git because GPQA requests that no questions are made public).
+
+Each run is tagged train or test using `data/splits.json`. Baselines pick their team on train and are scored on test, so they match `run_benchmarks.py`.
+
+
+Saves 4 tables to `results/eval/<model>/`:
+- `team_scores.csv`   (accuracy, avg tokens and accuracy per 1,000 tokens for each structure, per dataset)
+- `baselines.csv`     (one agent, best fixed, best per type, random pick, oracle; test set)
+- `by_domain.csv`     (the same scores, grouped by domain)
 - `by_difficulty.csv` (the same scores, grouped by difficulty) 
 
 Makes no API calls.
@@ -150,11 +156,12 @@ Planner comparison --to be implemented--.
 **Poster Figures**
 
 ```
-python scripts/make_poster_figures.py
+python scripts/make_poster_figures.py gpt-4o-mini
+python scripts/make_poster_figures.py gpt-4o
 ```
 
-Reads the table in `results/eval/` ( need to run `evaluate.py` first) and saves 2 PNGs to `results/figures/`:
-- `heatmap.png`: accuracy for each structure, per task type
-- `accuracy_vs_tokens.png`: accuracy vs. avg tokens, one panel per task type
+Same model option as `evaluate.py` (run that first for the same model). Reads `results/eval/<model>/by_domain.csv` and saves 2 PNGs to `results/figures/<model>/`:
+- `heatmap.png`: accuracy for each structure, per domain
+- `accuracy_vs_tokens.png`: accuracy vs. avg tokens, one panel per domain
 
-Currently made from the pilot data. Rerun both scripts once the final runs are in.
+The old pilot tables and figures are in `archive/`.
